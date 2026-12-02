@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout Grid Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a designer's working tool, precise and quiet, meant to be shown to developers
+   IDEA: the layout grid guide sheet a designer pins over a page: pink columns, white gutters
+   PICTURE: the live grid itself, in a resizable frame, with sample content laid on it
+   COLOUR and TYPE: white and ink, the user's pink as the only colour; Archivo wide for numerals
+   LAYOUT: grid frame on top, breakpoint table and controls below, generated code last */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f6f6f6,#181818);--acc:#e0326e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-variation-settings:"wdth" 112;font-weight:800;text-wrap:balance}
+h2{font-size:22px;margin:0 0 14px;font-weight:700}
+.lede{color:var(--mut);margin:0 0 20px;max-width:68ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:600 15px Archivo,sans-serif;padding:0 16px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button,input,select{font:inherit}
+.btn{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.ck{display:inline-flex;gap:8px;align-items:center;font-size:15px;cursor:pointer;min-height:40px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+input[type=range]{accent-color:var(--acc);width:100%}
+input[type=color]{width:40px;height:36px;border:1.5px solid var(--line);border-radius:6px;padding:2px;background:var(--bg)}
+.stage{border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--soft)}
+.chrome{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1.5px solid var(--ink);font-size:14px;background:var(--bg)}
+.chrome b{font-variation-settings:"wdth" 112}
+.chrome .warn{color:var(--acc);font-weight:600}
+#viewport{position:relative;overflow:hidden}
+#frame{position:absolute;top:0;left:0;transform-origin:0 0;background:var(--gB)}
+.lay{position:absolute;inset:0;display:grid;margin:0 auto}
+.lay.cols>i{background:var(--gA);display:flex;justify-content:center;padding-top:6px;font:600 11px "JetBrains Mono",monospace;color:color-mix(in srgb,var(--gA) 35%,#000);font-style:normal}
+.lay.cols.hatch>i{background:repeating-linear-gradient(135deg,var(--gA) 0 8px,var(--gB) 8px 14px)}
+.lay.cont{grid-auto-rows:min-content;row-gap:16px;padding-top:44px}
+.lay.cont>div{background:rgba(17,17,17,.78);color:#fff;border-radius:6px;padding:10px 12px;font-size:13px;min-height:64px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.lay.cont>div.tall{min-height:160px}
+.lay.cont small{opacity:.7;font-family:"JetBrains Mono",monospace;font-size:11px}
+.rul{position:relative;height:30px;margin-top:6px}
+.rul span{position:absolute;top:0;font-size:12px;color:var(--mut);border-left:1.5px solid var(--acc);padding-left:4px;height:100%;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
+.stats div{background:var(--bg);padding:10px 14px}
+.stats b{display:block;font-size:clamp(22px,2.4vw,30px);font-variation-settings:"wdth" 120;font-weight:800;line-height:1.1;white-space:nowrap}
+.stats span{font-size:13px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 6px;border-bottom:1.5px solid var(--ink)}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{width:100%;min-width:56px;border:1.5px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--bg);color:var(--ink);font-size:16px;text-align:right}
+td input.nm{text-align:left}
+tr.on td:first-child{box-shadow:inset 4px 0 var(--acc)}
+.dim{opacity:.4}
+.x{border:0;background:none;color:var(--mut);font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:6px}
+.x:hover{color:var(--acc)}
+.side{display:grid;gap:14px}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.fld input[type=number]{border:1.5px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink);font-size:16px;width:140px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1.5px solid var(--ink)}
+.tabs button{border:0;background:none;color:var(--mut);padding:10px 14px;min-height:44px;font:600 14px "JetBrains Mono",monospace;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.code{position:relative;background:#111;color:#eee;border-radius:0 0 10px 10px}
+.code pre{margin:0;padding:18px;max-height:520px;overflow:auto;font:13.5px/1.6 "JetBrains Mono",monospace;white-space:pre}
+.code .btn{position:absolute;top:10px;right:14px;background:#111;color:#fff;border-color:#444}
+.note{font-size:14px;color:var(--mut);max-width:80ch}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;display:grid;gap:2px}.stack td::before{content:attr(data-l);font-size:12px;color:var(--mut)}.stack td:last-child{grid-column:1/-1}}
+.lays{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:16px}
+.lays input[type=text]{border:1.5px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;background:var(--bg);color:var(--ink);font-size:16px;width:220px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dd{position:relative}
+.dd>button{min-width:220px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:280px;max-width:90vw;max-height:340px;overflow:auto;background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;margin:0;list-style:none}
+.menu li{display:flex;align-items:center;border-radius:6px}
+.menu li:hover,.menu li.cur{background:var(--soft)}
+.menu .ld{flex:1;text-align:left;border:0;background:none;color:var(--ink);padding:8px 10px;min-height:44px;cursor:pointer;display:grid}
+.menu .ld small{color:var(--mut);font-size:12px}
+.menu .rm{border:0;background:none;color:#d11a2a;font-size:22px;font-weight:700;width:44px;height:44px;border-radius:6px;cursor:pointer;flex:none}
+.menu .rm:hover{background:#d11a2a;color:#fff}
+.menu .empty{padding:12px;color:var(--mut);font-size:14px}
+.lstat{font-size:13px;color:var(--mut)}
+dialog{border:1.5px solid var(--ink);border-radius:12px;padding:22px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 8px;font-size:20px}
+dialog p{margin:0 0 18px;color:var(--mut)}
+dialog .row{justify-content:flex-end}
+.btn.del{background:#d11a2a;border-color:#d11a2a;color:#fff}
+@media(prefers-reduced-motion:no-preference){#frame{transition:width .18s ease}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <h1>Layout grid explorer</h1>
+  <p class="lede">Set columns, gutters, margins and breakpoints, resize the preview, then copy the SCSS and Angular / PrimeNG code at the bottom.</p>
+</div></header>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <div class="lays" aria-label="Saved layouts">
+    <input type="text" id="lname" placeholder="Layout name" aria-label="Layout name" maxlength="60">
+    <button class="btn pri" id="lsave">Save layout</button>
+    <div class="dd">
+      <button class="btn" id="ddb" aria-haspopup="true" aria-expanded="false"><span id="ddl">Saved layouts</span><span aria-hidden="true">▾</span></button>
+      <ul class="menu" id="menu" hidden></ul>
+    </div>
+    <span class="lstat" id="lstat"></span>
+  </div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Column width">
+      <button id="mFluid" aria-pressed="true">Fluid columns</button>
+      <button id="mFixed" aria-pressed="false">Fixed columns</button>
+    </div>
+    <label class="ck"><input type="checkbox" id="follow" checked> Match window width</label>
+    <label class="ck"><input type="checkbox" id="sample" checked> Sample content</label>
+    <label class="ck"><input type="checkbox" id="nums" checked> Column numbers</label>
+  </div>
+  <div class="stage">
+    <div class="chrome"><span id="cLeft"></span><span id="cRight"></span></div>
+    <div id="viewport"><div id="frame"><div class="lay cols" id="cols"></div><div class="lay cont" id="cont"></div></div></div>
+  </div>
+  <div style="margin-top:14px">
+    <input type="range" id="pw" min="320" max="1920" step="1" aria-label="Preview width">
+    <div class="rul" id="rul"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div></section>
+
+<section class="band" style="border-top:1.5px solid var(--line)"><div class="wrap grid2">
+  <div>
+    <h2>Breakpoints</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Min width</th><th>Columns</th><th>Gutter</th><th>Margin</th><th id="thCol">Col width</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="add">+ Add breakpoint</button>
+      <span class="note">Values in px. Mobile-first: each breakpoint applies from its min width up.</span>
+    </div>
+  </div>
+  <div class="side">
+    <h2 style="margin:0">Presets &amp; style</h2>
+    <div class="row" id="presets"></div>
+    <label class="fld">Max content width (fluid)<input type="number" id="maxw" min="320" step="8"></label>
+    <div class="row">
+      <label class="row" style="font-size:14px">Columns <input type="color" id="cA"></label>
+      <label class="row" style="font-size:14px">Gutters <input type="color" id="cB"></label>
+    </div>
+    <div class="seg" role="group" aria-label="Stripe style">
+      <button id="sSolid" aria-pressed="true">Solid</button>
+      <button id="sHatch" aria-pressed="false">Hatched</button>
+    </div>
+    <button class="btn" id="reset" style="justify-self:start">Reset to 12 · 8 · 4</button>
+  </div>
+</div></section>
+
+<section class="band" style="border-top:1.5px solid var(--line)"><div class="wrap">
+  <h2>Code for PrimeNG / Angular</h2>
+  <p class="note">Add <code>_layout-grid.scss</code> to your global styles (<code>@use 'layout-grid';</code> in <code>styles.scss</code>). Classes use a <code>g-span</code> prefix so they don't clash with PrimeFlex <code>col-*</code>. The overlay component toggles the pink grid over the running app with <b>Ctrl + G</b>.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="code"><button class="btn" id="copy">Copy</button><pre id="out"></pre></div>
+</div></section>
+
+<dialog id="dlg"><form method="dialog"><h3 id="dTitle"></h3><p id="dText"></p><div class="row"><button class="btn" value="no" id="dNo">Cancel</button><button class="btn del" value="yes" id="dYes"></button></div></form></dialog>
+<script>
+{
+const PRESETS={
+  '12 · 8 · 4':[['mobile',0,4,16,16,64],['tablet',600,8,16,24,64],['desktop',1024,12,24,32,72]],
+  '12 · 6 · 4':[['mobile',0,4,16,16,64],['tablet',768,6,24,32,88],['desktop',1200,12,24,40,72]],
+  '16 · 8 · 4':[['mobile',0,4,16,16,64],['tablet',600,8,16,24,64],['desktop',1280,16,16,32,56]],
+  '24 · 12 · 6':[['mobile',0,6,8,16,44],['tablet',768,12,12,24,44],['desktop',1440,24,12,32,40]]
+};
+const mk=a=>a.map(([name,min,cols,gutter,margin,col])=>({name,min,cols,gutter,margin,col}));
+const DEF=()=>({mode:'fluid',bps:mk(PRESETS['12 · 8 · 4']),maxw:1440,cA:'#ffc2d6',cB:'#ffffff',hatch:false,nums:true,sample:true,follow:true,pw:1280,tab:0});
+let S=DEF();
+try{const s=JSON.parse(localStorage.getItem('gridx')||'null');if(s&&Array.isArray(s.bps))S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('gridx',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>(String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bp');
+const sorted=()=>[...S.bps].sort((a,b)=>a.min-b.min);
+const activeBp=W=>{let a=sorted()[0];for(const b of sorted())if(W>=b.min)a=b;return a};
+const vp=$('viewport'),frame=$('frame');
+
+function geo(W){
+  const b=activeBp(W),n=Math.max(1,b.cols|0),g=+b.gutter||0,m=+b.margin||0;
+  if(S.mode==='fixed'){const c=+b.col||0,cw=n*c+(n-1)*g+2*m;return{b,n,g,m,col:c,cw,over:cw>W}}
+  const cw=Math.min(W,+S.maxw||W);return{b,n,g,m,col:(cw-2*m-(n-1)*g)/n,cw,over:false};
+}
+const spans=n=>{const t=n>=12?Math.round(n/3):n>=8?Math.round(n/2):n;const main=n>=12?n-Math.round(n/3):n;return{kpi:t,main,side:n>=12?n-main:n}};
+
+function render(){
+  const avail=vp.clientWidth||800;
+  const W=S.follow?Math.round(avail):S.pw;
+  $('pw').value=W;$('pw').disabled=S.follow;
+  const G=geo(W),sc=Math.min(1,avail/W),H=440;
+  frame.style.width=W+'px';frame.style.height=H+'px';frame.style.transform=`scale(${sc})`;
+  vp.style.height=Math.round(H*sc)+'px';
+  frame.style.setProperty('--gA',S.cA);frame.style.setProperty('--gB',S.cB);
+  const tpl=`repeat(${G.n},${S.mode==='fixed'?G.col+'px':'minmax(0,1fr)'})`;
+  for(const el of[$('cols'),$('cont')]){el.style.gridTemplateColumns=tpl;el.style.columnGap=G.g+'px';el.style.padding=`0 ${G.m}px`;el.style.width=G.cw+'px';el.style.left=S.mode==='fixed'&&G.over?'0':'';el.style.right=S.mode==='fixed'&&G.over?'auto':''}
+  $('cont').style.paddingTop='44px';
+  $('cols').className='lay cols'+(S.hatch?' hatch':'');
+  $('cols').innerHTML=Array.from({length:G.n},(_,i)=>`<i>${S.nums?i+1:''}</i>`).join('');
+  const sp=spans(G.n);
+  const blk=(t,s,c='')=>`<div class="${c}" style="grid-column:span ${s}"><span>${t}</span><small>${s}/${G.n}</small></div>`;
+  $('cont').style.display=S.sample?'grid':'none';
+  $('cont').innerHTML=blk('Toolbar',G.n)+[1,2,3].map(i=>blk('KPI card '+i,sp.kpi)).join('')+blk('Main panel',sp.main,'tall')+blk('Side panel',sp.side,'tall');
+  $('cLeft').innerHTML=`<b>${esc(G.b.name)}</b> · ${G.n} columns · ${S.mode}`;
+  $('cRight').innerHTML=G.over?`<span class="warn">Grid is ${G.cw}px, wider than ${W}px viewport</span>`:`${W}px viewport${sc<1?` · shown at ${Math.round(sc*100)}%`:''}`;
+  const st=[[W+'px','viewport'],[G.n,'columns'],[(Math.round(G.col*10)/10)+'px','column width'],[G.g+'px','gutter'],[G.m+'px','margin'],[Math.round(G.cw)+'px','container']];
+  $('stats').innerHTML=st.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const min=320,max=1920;
+  $('rul').innerHTML=sorted().map(b=>{const x=Math.max(0,(Math.max(b.min,min)-min)/(max-min)*100);return`<span style="left:${x}%">${esc(b.name)} ${b.min}+</span>`}).join('');
+  [...$('tb').rows].forEach(r=>r.classList.toggle('on',S.bps[+r.dataset.i]===G.b));
+  document.querySelectorAll('.cw').forEach(e=>e.classList.toggle('dim',S.mode!=='fixed'));
+  $('thCol').classList.toggle('dim',S.mode!=='fixed');
+  $('mFluid').setAttribute('aria-pressed',S.mode==='fluid');$('mFixed').setAttribute('aria-pressed',S.mode==='fixed');
+  $('sSolid').setAttribute('aria-pressed',!S.hatch);$('sHatch').setAttribute('aria-pressed',S.hatch);
+  renderCode();save();
+}
+
+function table(){
+  const f=[['name','Name','nm','text'],['min','Min width','','number'],['cols','Columns','','number'],['gutter','Gutter','','number'],['margin','Margin','','number'],['col','Col width','cw','number']];
+  $('tb').innerHTML=S.bps.map((b,i)=>`<tr data-i="${i}">${f.map(([k,l,c,t])=>`<td data-l="${l}" class="${c==='cw'?'cw':''}"><input class="${c}" type="${t}" ${t==='number'?'min="0"':''} data-k="${k}" value="${esc(b[k])}" aria-label="${l} for ${esc(b.name)}"></td>`).join('')}<td><button class="x" data-del="${i}" aria-label="Remove ${esc(b.name)}" ${S.bps.length<2?'disabled':''}>×</button></td></tr>`).join('');
+}
+$('tb').addEventListener('input',e=>{const t=e.target,i=+t.closest('tr').dataset.i,k=t.dataset.k;if(!k)return;S.bps[i][k]=k==='name'?t.value:Math.max(0,+t.value||0);render()});
+$('tb').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;S.bps.splice(+d,1);table();render()});
+$('add').onclick=()=>{const l=sorted().at(-1);S.bps.push({name:'wide',min:l.min+400,cols:l.cols,gutter:l.gutter,margin:l.margin,col:l.col});table();render()};
+$('presets').innerHTML=Object.keys(PRESETS).map(k=>`<button class="btn" data-p="${k}">${k}</button>`).join('');
+$('presets').onclick=e=>{const p=e.target.dataset.p;if(!p)return;S.bps=mk(PRESETS[p]);table();render()};
+$('reset').onclick=()=>{S=DEF();sync();table();render()};
+$('mFluid').onclick=()=>{S.mode='fluid';render()};$('mFixed').onclick=()=>{S.mode='fixed';render()};
+$('sSolid').onclick=()=>{S.hatch=false;render()};$('sHatch').onclick=()=>{S.hatch=true;render()};
+for(const k of['follow','sample','nums'])$(k).onchange=e=>{S[k]=e.target.checked;render()};
+$('pw').oninput=e=>{S.pw=+e.target.value;render()};
+$('maxw').oninput=e=>{S.maxw=+e.target.value||1440;render()};
+$('cA').oninput=e=>{S.cA=e.target.value;render()};$('cB').oninput=e=>{S.cB=e.target.value;render()};
+function sync(){$('follow').checked=S.follow;$('sample').checked=S.sample;$('nums').checked=S.nums;$('maxw').value=S.maxw;$('cA').value=S.cA;$('cB').value=S.cB}
+
+/* ---------- code generation ---------- */
+function scss(){
+  const bs=sorted(),fx=S.mode==='fixed';
+  return `// _layout-grid.scss — generated by Layout Grid Explorer
+// Mode: ${fx?'FIXED columns (column width set per breakpoint, grid centred)':'FLUID columns (columns stretch with the viewport)'}
+@use 'sass:map';
+
+${fx?'':`$grid-max-width: ${S.maxw}px;\n`}$grid-breakpoints: (
+${bs.map(b=>`  ${slug(b.name)}: (min: ${b.min}px, cols: ${b.cols}, gutter: ${b.gutter}px, margin: ${b.margin}px${fx?`, col: ${b.col}px`:''}),`).join('\n')}
+);
+
+@mixin grid-bp($name) {
+  $min: map.get(map.get($grid-breakpoints, $name), min);
+  @if $min == 0px { @content; } @else { @media (min-width: $min) { @content; } }
+}
+
+// Grid tokens as CSS custom properties (readable from TS / other components)
+:root {
+  @each $name, $bp in $grid-breakpoints {
+    @include grid-bp($name) {
+      --grid-cols: #{map.get($bp, cols)};
+      --grid-gutter: #{map.get($bp, gutter)};
+      --grid-margin: #{map.get($bp, margin)};
+      --grid-col: #{${fx?'map.get($bp, col)':'minmax(0, 1fr)'}};
+    }
+  }
+}
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), var(--grid-col));
+  column-gap: var(--grid-gutter);
+  padding-inline: var(--grid-margin);
+  margin-inline: auto;
+  box-sizing: border-box;
+${fx?'  justify-content: center;\n  width: max-content;\n  max-width: 100%;':'  width: 100%;\n  max-width: $grid-max-width;'}
+}
+
+// Spans: .g-span-full, .g-span-N (all sizes) and .<breakpoint>:g-span-N (mobile-first)
+.g-span-full { grid-column: 1 / -1; }
+@for $i from 1 through ${Math.max(...bs.map(b=>b.cols))} {
+  .g-span-#{$i} { grid-column: span #{$i}; }
+}
+@each $name, $bp in $grid-breakpoints {
+  @include grid-bp($name) {
+    @for $i from 1 through map.get($bp, cols) {
+      .#{$name}\\:g-span-#{$i} { grid-column: span #{$i}; }
+    }
+    .#{$name}\\:g-span-full { grid-column: 1 / -1; }
+  }
+}
+`;}
+function ts(){
+  const bs=sorted();
+  return `// grid-overlay.component.ts — Angular 17+ standalone component
+// Shows the ${S.hatch?'hatched':'solid'} pink column overlay on top of the app. Toggle: Ctrl + G
+import { Component, HostListener, computed, signal } from '@angular/core';
+
+export interface GridBreakpoint { name: string; min: number; cols: number; gutter: number; margin: number;${S.mode==='fixed'?' col: number;':''} }
+
+export const GRID_BREAKPOINTS: GridBreakpoint[] = [
+${bs.map(b=>`  { name: '${slug(b.name)}', min: ${b.min}, cols: ${b.cols}, gutter: ${b.gutter}, margin: ${b.margin}${S.mode==='fixed'?`, col: ${b.col}`:''} },`).join('\n')}
+];
+
+@Component({
+  selector: 'app-grid-overlay',
+  standalone: true,
+  template: \`
+    @if (visible()) {
+      <div class="grid-overlay" aria-hidden="true">
+        <div class="layout-grid">
+          @for (c of columns(); track c) { <span>{{ c }}</span> }
+        </div>
+        <small>{{ active().name }} · {{ active().cols }} cols · {{ width() }}px</small>
+      </div>
+    }
+  \`,
+  styles: [\`
+    .grid-overlay { position: fixed; inset: 0; z-index: 10000; pointer-events: none; }
+    .layout-grid { height: 100%; }
+    span {
+      background: ${S.hatch?`repeating-linear-gradient(135deg, ${S.cA}99 0 8px, ${S.cB}66 8px 14px)`:`${S.cA}80`};
+      display: flex; justify-content: center; padding-top: 4px;
+      font: 600 11px monospace; color: #9b1d4a;
+    }
+    small {
+      position: absolute; right: 8px; bottom: 8px; padding: 4px 8px; border-radius: 4px;
+      background: #111; color: #fff; font: 12px monospace;
+    }
+  \`],
+})
+export class GridOverlayComponent {
+  readonly visible = signal(false);
+  readonly width = signal(window.innerWidth);
+  readonly active = computed(() =>
+    [...GRID_BREAKPOINTS].reverse().find(b => this.width() >= b.min) ?? GRID_BREAKPOINTS[0]);
+  readonly columns = computed(() => Array.from({ length: this.active().cols }, (_, i) => i + 1));
+
+  @HostListener('window:resize')
+  onResize() { this.width.set(window.innerWidth); }
+
+  @HostListener('window:keydown', ['$event'])
+  onKey(e: KeyboardEvent) {
+    if (e.ctrlKey && e.key.toLowerCase() === 'g') { e.preventDefault(); this.visible.update(v => !v); }
+  }
+}
+`;}
+function html(){
+  const bs=sorted();
+  const cls=f=>bs.map(b=>`${slug(b.name)}:g-span-${f(spans(b.cols))}`).join(' ');
+  return `<!-- app.component.html — PrimeNG components placed on the layout grid
+     app.component.ts imports: [GridOverlayComponent, ToolbarModule, CardModule, ButtonModule] -->
+<app-grid-overlay />
+
+<main class="layout-grid" style="row-gap: var(--grid-gutter)">
+  <p-toolbar class="g-span-full">
+    <ng-template pTemplate="start"><h2>Dashboard</h2></ng-template>
+    <ng-template pTemplate="end"><p-button label="New" icon="pi pi-plus" /></ng-template>
+  </p-toolbar>
+
+  <p-card header="KPI 1" class="${cls(s=>s.kpi)}">…</p-card>
+  <p-card header="KPI 2" class="${cls(s=>s.kpi)}">…</p-card>
+  <p-card header="KPI 3" class="${cls(s=>s.kpi)}">…</p-card>
+
+  <p-card header="Main panel" class="${cls(s=>s.main)}">…</p-card>
+  <p-card header="Side panel" class="${cls(s=>s.side)}">…</p-card>
+</main>
+
+<!-- Breakpoints: ${bs.map(b=>`${slug(b.name)} ≥ ${b.min}px → ${b.cols} cols`).join(' · ')} -->
+`;}
+const TABS=[['_layout-grid.scss',scss],['grid-overlay.component.ts',ts],['app.component.html',html]];
+$('tabs').innerHTML=TABS.map(([n],i)=>`<button role="tab" data-t="${i}">${n}</button>`).join('');
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t==null)return;S.tab=+t;renderCode();save()};
+function renderCode(){
+  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',i===S.tab));
+  $('out').textContent=TABS[S.tab][1]();
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Selected — press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy',1800)};
+
+/* ---------- saved layouts ---------- */
+const LKEY='gridx-layouts';
+let db=null,list=[],cur='';
+const loc={get(){try{const a=JSON.parse(localStorage.getItem(LKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},put(a){try{localStorage.setItem(LKEY,JSON.stringify(a))}catch(e){}}};
+const lstat=t=>{$('lstat').textContent=t};
+const cfg=()=>({mode:S.mode,bps:S.bps.map(b=>({...b})),maxw:S.maxw,cA:S.cA,cB:S.cB,hatch:S.hatch});
+const okCfg=c=>c&&Array.isArray(c.bps)&&c.bps.length&&c.bps.every(b=>typeof b==='object'&&b);
+function ask(title,text,yes){return new Promise(res=>{const d=$('dlg');$('dTitle').textContent=title;$('dText').textContent=text;$('dYes').textContent=yes;
+  d.onclose=()=>res(d.returnValue==='yes');d.returnValue='no';try{d.showModal()}catch(e){res(false)}})}
+function renderList(){
+  const m=$('menu');
+  $('ddl').textContent=cur?cur:`Saved layouts (${list.length})`;
+  if(!list.length){m.innerHTML='<li class="empty">No saved layouts yet. Name the current settings and press Save layout.</li>';return}
+  m.innerHTML=list.map((l,i)=>{const bs=Array.isArray(l.cfg&&l.cfg.bps)?[...l.cfg.bps].sort((a,b)=>a.min-b.min):[];
+    return `<li class="${l.name===cur?'cur':''}"><button class="ld" data-i="${i}"><span>${esc(l.name)}</span><small>${esc(bs.map(b=>b.cols).reverse().join(' · '))} cols · ${esc(l.cfg&&l.cfg.mode||'')}</small></button><button class="rm" data-r="${i}" aria-label="Delete ${esc(l.name)}" title="Delete">×</button></li>`}).join('');
+}
+const sortL=a=>a.sort((x,y)=>String(x.name).localeCompare(String(y.name)));
+function openMenu(o){$('menu').hidden=!o;$('ddb').setAttribute('aria-expanded',o)}
+$('ddb').onclick=e=>{e.stopPropagation();openMenu($('menu').hidden)};
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))openMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+$('menu').onclick=async e=>{
+  const r=e.target.closest('[data-r]'),l=e.target.closest('[data-i]');
+  if(r){e.stopPropagation();const it=list[+r.dataset.r];if(!it)return;openMenu(false);
+    if(!await ask('Delete layout?',`“${it.name}” will be removed from the saved list${db?' for everyone using this page':''}. This can't be undone.`,'Delete'))return;
+    try{if(db)await db.collection('layouts').doc(it.id).delete();else{list=list.filter(x=>x!==it);loc.put(list)}
+      if(cur===it.name)cur='';lstat(`Deleted “${it.name}”`);renderList()}catch(err){lstat('Could not delete: '+(err&&err.message||'error'))}
+    return}
+  if(l){const it=list[+l.dataset.i];if(!it||!okCfg(it.cfg))return lstat('That layout looks damaged and was not loaded');
+    const c=it.cfg;S.mode=c.mode==='fixed'?'fixed':'fluid';S.bps=c.bps.map(b=>({name:String(b.name||'bp'),min:+b.min||0,cols:Math.max(1,+b.cols||1),gutter:+b.gutter||0,margin:+b.margin||0,col:+b.col||0}));
+    S.maxw=+c.maxw||1440;if(/^#[0-9a-f]{6}$/i.test(c.cA))S.cA=c.cA;if(/^#[0-9a-f]{6}$/i.test(c.cB))S.cB=c.cB;S.hatch=!!c.hatch;
+    cur=it.name;$('lname').value=it.name;openMenu(false);sync();table();render();renderList();lstat(`Loaded “${it.name}”`)}
+};
+$('lsave').onclick=async()=>{
+  const name=$('lname').value.trim();if(!name){$('lname').focus();return lstat('Give the layout a name first')}
+  const id=slug(name).slice(0,80),ex=list.find(x=>x.id===id||x.name===name);
+  if(ex&&!await ask('Replace layout?',`A layout called “${ex.name}” already exists. Replace it with the current settings?`,'Replace'))return;
+  const doc={name,savedAt:Date.now(),cfg:cfg()};
+  $('lsave').disabled=true;
+  try{if(db)await db.collection('layouts').doc(id).set(doc);else{list=sortL([...list.filter(x=>x.id!==id),{id,...doc}]);loc.put(list)}
+    cur=name;renderList();lstat(`Saved “${name}”`)}catch(err){lstat(err&&err.code==='invalid_argument'?'You have view-only access, so you can’t save to the shared list':'Could not save: '+(err&&err.message||'error'))}
+  $('lsave').disabled=false;
+};
+$('lname').onkeydown=e=>{if(e.key==='Enter')$('lsave').click()};
+list=sortL(loc.get());renderList();
+(async()=>{
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){lstat(list.length?'Saved in this browser only':'Layouts save in this browser only');return}
+  lstat('Loading shared layouts…');
+  const t=setTimeout(()=>lstat('Shared layouts can’t be reached yet'),10000);
+  db.collection('layouts').orderBy('name').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(t);lstat('Shared with everyone who opens this page')}
+    list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>typeof x.name==='string');renderList();
+  },err=>{clearTimeout(t);db=null;list=sortL(loc.get());renderList();lstat('Shared list unavailable — saving in this browser only')});
+})();
+
+sync();table();render();
+let lastW=0;const ro=new ResizeObserver(()=>{const w=vp.clientWidth;if(w!==lastW){lastW=w;render()}});ro.observe(vp);
+}
+</script>
+</body>
+</html>
